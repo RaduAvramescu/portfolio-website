@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: update-pnpm
@@ -25,9 +24,16 @@ jobs:
         with:
           node-version: 'lts/*'
 
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+
       - uses: pnpm/update@v0
         with:
-          token: ${{ secrets.PNPM_UPDATE_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           update-deps: 'false'
           refresh-lockfile: 'false'
           node: 'false'
